@@ -12,4 +12,12 @@ EstadoArchivo sobrescribirVehiculo(Vehiculo& x);
 EstadoArchivo marcarVehiculoEliminado(int id);
 int contarVehiculosActivos();
 
+struct Mecanico;
+int registrosFisicosMecanicos();
+EstadoArchivo guardarMecanico(Mecanico& x);
+EstadoArchivo leerMecanicoPorID(int id, Mecanico& out, long long* posicion = nullptr);
+EstadoArchivo sobrescribirMecanico(Mecanico& x);
+EstadoArchivo marcarMecanicoEliminado(int id);
+int contarMecanicosActivos();
+
 #endif // PERSISTENCIA_PERSISTENCIAENTIDADES_HPP
