@@ -2,9 +2,14 @@
 #include "utilidades/resultado.hpp"
 #include "persistencia/rutas.hpp"
 #include "persistencia/archivoheader.hpp"
+#include "taller/taller.hpp"
+#include "vehiculos/vehiculos.hpp"
+#include "mecanicos/mecanico.hpp"
+#include "repuestos/repuesto.hpp"
+#include "ordenes/detalleorden.hpp"
+#include "ordenes/ordenservicio.hpp"
 #include <cstring>
 #include <cctype>
-#include <ctime>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdarg>
@@ -22,7 +27,6 @@
 #endif
 
 //constantes
-const int MAX_DETALLES = 20;        // lineas de detalle por orden snprintf
 
 
 
@@ -31,76 +35,17 @@ const int MAX_DETALLES = 20;        // lineas de detalle por orden snprintf
 // estructuras
 
 
-struct Taller {
-    char nombre[100];
-    char rif[20];
-    char direccion[200];
-    char telefono[20];
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-};
 
-struct Vehiculo {
-    int id;
-    char placa[10];
-    char marca[50];
-    char modelo[50];
-    int anio;
-    int kilometraje;
-    char nombrePropietario[100];
-    char cedulaPropietario[20];
-    char telefonoPropietario[20];
-    bool eliminado;
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-};
 
-struct Mecanico {
-    int id;
-    char nombre[100];
-    char cedula[20];
-    char especialidad[20];
-    char fechaIngreso[11];
-    bool eliminado;          // true = dado de baja
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-};
 
-struct Repuesto {
-    int id;
-    char codigo[20];
-    char nombre[100];
-    char marca[50];
-    float precio;
-    int stock;
-    int stockMinimo;
-    bool eliminado;
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-};
 
-struct DetalleOrden {
-    int idRepuesto;
-    int cantidad;
-    float precioUnitario;   // precio al momento de agregarlo
-};
 
-struct OrdenServicio {
-    int id;
-    int idVehiculo;
-    int idMecanico;
-    char fechaApertura[11];
-    char fechaCierre[11];
-    char estado[12];        // "ABIERTA", "CERRADA", "ANULADA"
-    char descripcionFalla[200];
-    int kilometrajeIngreso;
-    float manoObra;
-    DetalleOrden detalles[MAX_DETALLES];   
-    int numDetalles;                       
-    bool eliminado;          
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-};
+
+
+
+
+
+
 struct ReporteIntegridad {
     int vehiculos, mecanicos, repuestos, ordenes;   // registros verificados
     int problemas;                                  // total de problemas hallados
@@ -212,7 +157,7 @@ bool contieneIgnorandoCase(const char* t, const char* sub) {
     return false;
 }
 
-bool estaBajoStock(const Repuesto* r) { return r->stock <= r->stockMinimo; }
+
 
 // capa de persistencia
 // Lee y escribe registros crudos en archivos binarios con <fstream>.
