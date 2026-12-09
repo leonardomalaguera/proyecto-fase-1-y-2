@@ -8,7 +8,8 @@ proyecto.o: proyecto.cpp utilidades/constantes.hpp \
  utilidades/resultado.hpp persistencia/persistenciaentidades.hpp \
  ordenes/ordenservicio.hpp persistencia/gestorarchivos.hpp \
  ordenes/operacionesordenes.hpp vehiculos/operacionesvehiculos.hpp \
- vehiculos/vehiculos.hpp
+ vehiculos/vehiculos.hpp mecanicos/operacionesmecanicos.hpp \
+ mecanicos/mecanico.hpp
 utilidades/constantes.hpp:
 utilidades/resultado.hpp:
 persistencia/rutas.hpp:
@@ -31,3 +32,5 @@ persistencia/gestorarchivos.hpp:
 ordenes/operacionesordenes.hpp:
 vehiculos/operacionesvehiculos.hpp:
 vehiculos/vehiculos.hpp:
+mecanicos/operacionesmecanicos.hpp:
+mecanicos/mecanico.hpp:
