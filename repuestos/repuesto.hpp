@@ -16,6 +16,6 @@ struct Repuesto {
     time_t fechaUltimaModificacion;
 };
 
-bool estaBajoStock(const Repuesto* r) { return r->stock <= r->stockMinimo; }
+inline bool estaBajoStock(const Repuesto* r) { return r->stock <= r->stockMinimo; }
 
 #endif // REPUESTOS_REPUESTO_HPP

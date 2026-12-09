@@ -4,6 +4,7 @@
 #include "persistencia/archivoheader.hpp"
 #include <fstream>
 #include "mecanicos/mecanico.hpp"
+#include "repuestos/repuesto.hpp"
 
 int registrosFisicosVehiculos() { return totalRegistrosEnArchivo(RUTA_VEHICULOS, sizeof(Vehiculo)); }
 
@@ -149,5 +150,81 @@ EstadoArchivo marcarMecanicoEliminado(int id) {
 int contarMecanicosActivos() {
     ArchivoHeader h;
     if (!leerHeader(RUTA_MECANICOS, h)) return -1;
+    return h.registrosActivos;
+}
+
+int registrosFisicosRepuestos() { return totalRegistrosEnArchivo(RUTA_REPUESTOS, sizeof(Repuesto)); }
+
+// 1.- Guardar un registro nuevo
+EstadoArchivo guardarRepuesto(Repuesto& x) {
+    ArchivoHeader h;
+    if (!leerHeader(RUTA_REPUESTOS, h)) return ARCH_NO_ABRE;
+    time_t ahora = time(nullptr);
+    x.id = h.proximoID;
+    x.eliminado = false;
+    x.fechaCreacion = ahora;
+    x.fechaUltimaModificacion = ahora;
+    std::fstream f(RUTA_REPUESTOS, std::ios::in | std::ios::out | std::ios::binary);
+    if (!f.is_open()) { registrarFalloArchivo(RUTA_REPUESTOS); return ARCH_NO_ABRE; }
+    f.seekp(posicionRegistro(sizeof(Repuesto), h.cantidadRegistros), std::ios::beg);
+    f.write(reinterpret_cast<const char*>(&x), sizeof(Repuesto));
+    f.flush();
+    if (!f) { registrarFalloArchivo(RUTA_REPUESTOS); return ARCH_ERROR_IO; }
+    f.close();
+    h.cantidadRegistros++;
+    h.registrosActivos++;
+    h.proximoID++;
+    if (!escribirHeader(RUTA_REPUESTOS, h)) return ARCH_ERROR_IO;
+    return ARCH_OK;
+}
+
+// 2.- Leer por ID
+EstadoArchivo leerRepuestoPorID(int id, Repuesto& out, long long* posicion) {
+    std::ifstream f(RUTA_REPUESTOS, std::ios::binary);
+    if (!f.is_open()) { registrarFalloArchivo(RUTA_REPUESTOS); return ARCH_NO_ABRE; }
+    long long total = totalRegistrosEnStream(f, sizeof(Repuesto));
+    if (id < 1 || id > total) return ARCH_ID_INEXISTENTE;
+    long long pos = posicionRegistro(sizeof(Repuesto), id - 1);
+    f.seekg(pos, std::ios::beg);
+    f.read(reinterpret_cast<char*>(&out), sizeof(Repuesto));
+    if (!f) { registrarFalloArchivo(RUTA_REPUESTOS); return ARCH_ERROR_IO; }
+    if (posicion) *posicion = pos;
+    return ARCH_OK;
+}
+
+// 3.- Sobrescribir el registro en su posicion original y actualizar fechaUltimaModificacion
+EstadoArchivo sobrescribirRepuesto(Repuesto& x) {
+    std::fstream f(RUTA_REPUESTOS, std::ios::in | std::ios::out | std::ios::binary);
+    if (!f.is_open()) { registrarFalloArchivo(RUTA_REPUESTOS); return ARCH_NO_ABRE; }
+    long long total = totalRegistrosEnStream(f, sizeof(Repuesto));
+    if (x.id < 1 || x.id > total) return ARCH_ID_INEXISTENTE;
+    x.fechaUltimaModificacion = time(nullptr);
+    f.seekp(posicionRegistro(sizeof(Repuesto), x.id - 1), std::ios::beg);
+    f.write(reinterpret_cast<const char*>(&x), sizeof(Repuesto));
+    f.flush();
+    if (!f) { registrarFalloArchivo(RUTA_REPUESTOS); return ARCH_ERROR_IO; }
+    return ARCH_OK;
+}
+
+// 4.- Borrado logico
+EstadoArchivo marcarRepuestoEliminado(int id) {
+    Repuesto x;
+    EstadoArchivo e = leerRepuestoPorID(id, x);
+    if (e != ARCH_OK) return e;
+    if (x.eliminado) return ARCH_YA_ELIMINADO;
+    x.eliminado = true;
+    e = sobrescribirRepuesto(x);
+    if (e != ARCH_OK) return e;
+    ArchivoHeader h;
+    if (!leerHeader(RUTA_REPUESTOS, h)) return ARCH_NO_ABRE;
+    h.registrosActivos--;
+    if (!escribirHeader(RUTA_REPUESTOS, h)) return ARCH_ERROR_IO;
+    return ARCH_OK;
+}
+
+// 5.- Contar activos
+int contarRepuestosActivos() {
+    ArchivoHeader h;
+    if (!leerHeader(RUTA_REPUESTOS, h)) return -1;
     return h.registrosActivos;
 }
