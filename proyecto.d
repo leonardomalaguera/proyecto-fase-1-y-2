@@ -1,5 +1,18 @@
 proyecto.o: proyecto.cpp utilidades/constantes.hpp \
- utilidades/resultado.hpp persistencia/rutas.hpp
+ utilidades/resultado.hpp persistencia/rutas.hpp \
+ persistencia/archivoheader.hpp taller/taller.hpp vehiculos/vehiculos.hpp \
+ mecanicos/mecanico.hpp repuestos/repuesto.hpp ordenes/detalleorden.hpp \
+ ordenes/ordenservicio.hpp ordenes/detalleorden.hpp \
+ utilidades/validaciones.hpp
 utilidades/constantes.hpp:
 utilidades/resultado.hpp:
 persistencia/rutas.hpp:
+persistencia/archivoheader.hpp:
+taller/taller.hpp:
+vehiculos/vehiculos.hpp:
+mecanicos/mecanico.hpp:
+repuestos/repuesto.hpp:
+ordenes/detalleorden.hpp:
+ordenes/ordenservicio.hpp:
+ordenes/detalleorden.hpp:
+utilidades/validaciones.hpp:

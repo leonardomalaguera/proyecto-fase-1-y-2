@@ -2,6 +2,7 @@
 #define ORDENES_ORDENSERVICIO_HPP
 #include "detalleorden.hpp"
 #include <ctime>
+#include <cstring>
 
 const int MAX_DETALLES = 20;
 
