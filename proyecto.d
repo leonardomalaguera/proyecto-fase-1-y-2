@@ -1,2 +1,5 @@
-proyecto.o: proyecto.cpp utilidades.hpp
-utilidades.hpp:
+proyecto.o: proyecto.cpp utilidades/constantes.hpp \
+ utilidades/resultado.hpp persistencia/rutas.hpp
+utilidades/constantes.hpp:
+utilidades/resultado.hpp:
+persistencia/rutas.hpp:

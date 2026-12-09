@@ -1,6 +1,7 @@
 #include "utilidades/constantes.hpp"
 #include "utilidades/resultado.hpp"
 #include "persistencia/rutas.hpp"
+#include "persistencia/archivoheader.hpp"
 #include <cstring>
 #include <cctype>
 #include <ctime>
@@ -28,12 +29,7 @@ const int MAX_DETALLES = 20;        // lineas de detalle por orden snprintf
 
 
 // estructuras
-struct ArchivoHeader {
-    int cantidadRegistros;   // total historico (incluye eliminados logicamente)
-    int proximoID;           // siguiente ID a asignar
-    int registrosActivos;    // registros con eliminado == false
-    int version;             // version del formato del archivo
-};
+
 
 struct Taller {
     char nombre[100];
