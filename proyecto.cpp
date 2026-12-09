@@ -101,35 +101,7 @@ struct FilaFacturacion {
 
 
 
-bool existeArchivoTaller() { return existeArchivo(RUTA_TALLER); }
 
-bool leerTaller(Taller& t) {
-    std::ifstream f(RUTA_TALLER, std::ios::binary);
-    if (!f.is_open()) { registrarFalloArchivo(RUTA_TALLER); return false; }
-    f.seekg(0, std::ios::beg);
-    f.read(reinterpret_cast<char*>(&t), sizeof t);
-    if (!f) { registrarFalloArchivo(RUTA_TALLER); return false; }
-    return true;
-}
-
-bool guardarTaller(Taller& t) {
-    time_t ahora = time(nullptr);
-    t.fechaCreacion = ahora;
-    t.fechaUltimaModificacion = ahora;
-    std::ofstream f(RUTA_TALLER, std::ios::binary);
-    if (!f.is_open()) { registrarFalloArchivo(RUTA_TALLER); return false; }
-    f.write(reinterpret_cast<const char*>(&t), sizeof t);
-    f.flush();
-    if (!f) { registrarFalloArchivo(RUTA_TALLER); return false; }
-    return true;
-}
-
-// Crea la carpeta datos/ y los archivos de entidades que falten (con su header inicial).
-bool inicializarArchivosSistema() {
-    if (!crearCarpeta(DIR_DATOS)) return false;
-    return inicializarArchivo(RUTA_VEHICULOS) && inicializarArchivo(RUTA_MECANICOS) &&
-           inicializarArchivo(RUTA_REPUESTOS) && inicializarArchivo(RUTA_ORDENES);
-}
 
 
 

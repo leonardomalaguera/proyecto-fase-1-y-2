@@ -36,4 +36,10 @@ EstadoArchivo sobrescribirOrden(OrdenServicio& x);
 EstadoArchivo marcarOrdenEliminado(int id);
 int contarOrdenesActivas();
 
+struct Taller;
+bool existeArchivoTaller();
+bool leerTaller(Taller& t);
+bool guardarTaller(Taller& t);
+bool inicializarArchivosSistema();
+
 #endif // PERSISTENCIA_PERSISTENCIAENTIDADES_HPP
