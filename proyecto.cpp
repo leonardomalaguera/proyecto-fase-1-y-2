@@ -1,4 +1,6 @@
-#include "utilidades.hpp"
+#include "utilidades/constantes.hpp"
+#include "utilidades/resultado.hpp"
+#include "persistencia/rutas.hpp"
 #include <cstring>
 #include <cctype>
 #include <ctime>
@@ -22,12 +24,7 @@
 const int MAX_DETALLES = 20;        // lineas de detalle por orden snprintf
 
 
-const char* const DIR_DATOS = "datos";
-const char* const RUTA_TALLER = "datos/taller.bin";
-const char* const RUTA_VEHICULOS = "datos/vehiculos.bin";
-const char* const RUTA_MECANICOS = "datos/mecanicos.bin";
-const char* const RUTA_REPUESTOS = "datos/repuestos.bin";
-const char* const RUTA_ORDENES = "datos/ordenes.bin";
+
 
 
 // estructuras
@@ -137,30 +134,7 @@ enum EstadoArchivo {
 };
 
 // Codigo de resultado para las operaciones de la capa de logica
-enum Resultado {
-    RES_OK = 0,
-    RES_ERROR_ARCHIVO,
-    RES_VEHICULO_NO_EXISTE,
-    RES_VEHICULO_ELIMINADO,
-    RES_MECANICO_NO_EXISTE,
-    RES_MECANICO_DADO_BAJA,
-    RES_REPUESTO_NO_EXISTE,
-    RES_REPUESTO_ELIMINADO,
-    RES_ORDEN_NO_EXISTE,
-    RES_DUPLICADO,
-    RES_DATO_INVALIDO,
-    RES_VEHICULO_CON_ORDEN_ABIERTA,
-    RES_VEHICULO_CON_ORDENES,
-    RES_MECANICO_SATURADO,
-    RES_MECANICO_CON_ABIERTAS,
-    RES_KM_MENOR,
-    RES_STOCK_INSUFICIENTE,
-    RES_ESTADO_INVALIDO,
-    RES_REPUESTO_NO_EN_ORDEN,
-    RES_ORDEN_VACIA,
-    RES_REPUESTO_EN_USO,
-    RES_LIMITE_DETALLES,
-};
+
 
 
  // utilidades generales
