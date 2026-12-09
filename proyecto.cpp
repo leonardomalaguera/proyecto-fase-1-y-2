@@ -154,82 +154,7 @@ bool inicializarArchivosSistema() {
 
 // ordenes.bin: OrdenServicio
 
-int registrosFisicosOrdenes() { return totalRegistrosEnArchivo(RUTA_ORDENES, sizeof(OrdenServicio)); }
 
-// Guardar un registro nuevo: ID desde el header, escribe al final, actualiza el header
-EstadoArchivo guardarOrden(OrdenServicio& x) {
-    ArchivoHeader h;
-    if (!leerHeader(RUTA_ORDENES, h)) return ARCH_NO_ABRE;
-    time_t ahora = time(nullptr);
-    x.id = h.proximoID;
-    x.eliminado = false;
-    x.fechaCreacion = ahora;
-    x.fechaUltimaModificacion = ahora;
-    std::fstream f(RUTA_ORDENES, std::ios::in | std::ios::out | std::ios::binary);
-    if (!f.is_open()) { registrarFalloArchivo(RUTA_ORDENES); return ARCH_NO_ABRE; }
-    f.seekp(posicionRegistro(sizeof(OrdenServicio), h.cantidadRegistros), std::ios::beg);
-    f.write(reinterpret_cast<const char*>(&x), sizeof(OrdenServicio));
-    f.flush();
-    if (!f) { registrarFalloArchivo(RUTA_ORDENES); return ARCH_ERROR_IO; }
-    f.close();
-    h.cantidadRegistros++;
-    h.registrosActivos++;
-    h.proximoID++;
-    if (!escribirHeader(RUTA_ORDENES, h)) return ARCH_ERROR_IO;
-    return ARCH_OK;
-}
-
-// Leer por ID: posicion calculada (indice = id - 1), sin recorrer el archivo.
-//    Entrega el registro este activo o eliminado. 'posicion' (opcional) recibe el byte leido.
-EstadoArchivo leerOrdenPorID(int id, OrdenServicio& out, long long* posicion = nullptr) {
-    std::ifstream f(RUTA_ORDENES, std::ios::binary);
-    if (!f.is_open()) { registrarFalloArchivo(RUTA_ORDENES); return ARCH_NO_ABRE; }
-    long long total = totalRegistrosEnStream(f, sizeof(OrdenServicio));
-    if (id < 1 || id > total) return ARCH_ID_INEXISTENTE;
-    long long pos = posicionRegistro(sizeof(OrdenServicio), id - 1);
-    f.seekg(pos, std::ios::beg);
-    f.read(reinterpret_cast<char*>(&out), sizeof(OrdenServicio));
-    if (!f) { registrarFalloArchivo(RUTA_ORDENES); return ARCH_ERROR_IO; }
-    if (posicion) *posicion = pos;
-    return ARCH_OK;
-}
-
-//Sobrescribir el registro en su posicion original y actualizar fechaUltimaModificacion
-EstadoArchivo sobrescribirOrden(OrdenServicio& x) {
-    std::fstream f(RUTA_ORDENES, std::ios::in | std::ios::out | std::ios::binary);
-    if (!f.is_open()) { registrarFalloArchivo(RUTA_ORDENES); return ARCH_NO_ABRE; }
-    long long total = totalRegistrosEnStream(f, sizeof(OrdenServicio));
-    if (x.id < 1 || x.id > total) return ARCH_ID_INEXISTENTE;
-    x.fechaUltimaModificacion = time(nullptr);
-    f.seekp(posicionRegistro(sizeof(OrdenServicio), x.id - 1), std::ios::beg);
-    f.write(reinterpret_cast<const char*>(&x), sizeof(OrdenServicio));
-    f.flush();
-    if (!f) { registrarFalloArchivo(RUTA_ORDENES); return ARCH_ERROR_IO; }
-    return ARCH_OK;
-}
-
-//Borrado logico: eliminado = true y registrosActivos-- en el header
-EstadoArchivo marcarOrdenEliminado(int id) {
-    OrdenServicio x;
-    EstadoArchivo e = leerOrdenPorID(id, x);
-    if (e != ARCH_OK) return e;
-    if (x.eliminado) return ARCH_YA_ELIMINADO;
-    x.eliminado = true;
-    e = sobrescribirOrden(x);
-    if (e != ARCH_OK) return e;
-    ArchivoHeader h;
-    if (!leerHeader(RUTA_ORDENES, h)) return ARCH_NO_ABRE;
-    h.registrosActivos--;
-    if (!escribirHeader(RUTA_ORDENES, h)) return ARCH_ERROR_IO;
-    return ARCH_OK;
-}
-
-// 5) Contar activos: lee solo el header. Retorna -1 si no se pudo leer.
-int contarOrdenesActivas() {
-    ArchivoHeader h;
-    if (!leerHeader(RUTA_ORDENES, h)) return -1;
-    return h.registrosActivos;
-}
 
 
 
@@ -591,7 +516,7 @@ Resultado abrirOrden(int idVehiculo, int idMecanico, int kilometraje, const char
 // Agregar repuesto. Orden de escritura: 1) repuestos.bin (stock)  2) ordenes.bin (linea de detalle)
 Resultado agregarRepuestoAOrden(int idOrden, int idRepuesto, int cantidad) {
     OrdenServicio o;
-    Resultado r = obtenerOrdenPorID(idOrden, o);
+    Resultado r = obtenerOrdenPorID(idOrden, o);  
     if (r != RES_OK) return r;
     if (!esEstado(&o, "ABIERTA")) return RES_ESTADO_INVALIDO;
     Repuesto rep;

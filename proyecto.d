@@ -6,7 +6,7 @@ proyecto.o: proyecto.cpp utilidades/constantes.hpp \
  utilidades/validaciones.hpp utilidades/formatos.hpp \
  persistencia/gestorarchivos.hpp persistencia/archivoheader.hpp \
  utilidades/resultado.hpp persistencia/persistenciaentidades.hpp \
- persistencia/gestorarchivos.hpp
+ ordenes/ordenservicio.hpp persistencia/gestorarchivos.hpp
 utilidades/constantes.hpp:
 utilidades/resultado.hpp:
 persistencia/rutas.hpp:
@@ -24,4 +24,5 @@ persistencia/gestorarchivos.hpp:
 persistencia/archivoheader.hpp:
 utilidades/resultado.hpp:
 persistencia/persistenciaentidades.hpp:
+ordenes/ordenservicio.hpp:
 persistencia/gestorarchivos.hpp:

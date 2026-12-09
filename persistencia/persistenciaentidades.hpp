@@ -1,6 +1,6 @@
 #ifndef PERSISTENCIA_PERSISTENCIAENTIDADES_HPP
 #define PERSISTENCIA_PERSISTENCIAENTIDADES_HPP
-
+#include "ordenes/ordenservicio.hpp"
 #include "persistencia/gestorarchivos.hpp"
 
 struct Vehiculo;
@@ -27,5 +27,13 @@ EstadoArchivo leerRepuestoPorID(int id, Repuesto& out, long long* posicion = nul
 EstadoArchivo sobrescribirRepuesto(Repuesto& x);
 EstadoArchivo marcarRepuestoEliminado(int id);
 int contarRepuestosActivos();
+
+struct OrdenServicio;
+int registrosFisicosOrdenes();
+EstadoArchivo guardarOrden(OrdenServicio& x);
+EstadoArchivo leerOrdenPorID(int id, OrdenServicio& out, long long* posicion = nullptr);
+EstadoArchivo sobrescribirOrden(OrdenServicio& x);
+EstadoArchivo marcarOrdenEliminado(int id);
+int contarOrdenesActivas();
 
 #endif // PERSISTENCIA_PERSISTENCIAENTIDADES_HPP
