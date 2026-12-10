@@ -69,6 +69,7 @@ void menuEliminarRepuesto();
 void menuListarRepuestos();
 void menuInventario();
 
+
 struct OrdenServicio;
 void mostrarOrden(const OrdenServicio& o);
 void mostrarListaOrdenes(const OrdenServicio* lista, int cantidad);
@@ -80,5 +81,13 @@ void menuAnularOrden();
 void menuVerDetalleOrden();
 void menuListarOrdenes();
 void menuOrdenes();
+
+void menuReporteHistorial();
+void menuReporteRepuestos();
+void menuReporteFacturacion();
+void menuReportes();
+void menuVerificarIntegridad();
+void menuCrearBackup();
+void menuMantenimiento();
 
 #endif
