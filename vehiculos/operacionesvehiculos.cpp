@@ -1,102 +1,87 @@
 #include "vehiculos/operacionesvehiculos.hpp"
-#include "persistencia/persistenciaentidades.hpp"
 #include "ordenes/operacionesordenes.hpp"
 #include "utilidades/formatos.hpp"
 #include "utilidades/validaciones.hpp"
 #include <cstring>
 
+#include "ordenes/OperacionesOrdenes.hpp"
+#include "persistencia/GestorArchivos.hpp"
+#include "persistencia/Rutas.hpp"
+#include "utilidades/Formatos.hpp"
+#include "vehiculos/Vehiculos.hpp"
 
-static bool propietarioYModeloValidos(const Vehiculo& v) {
-    if (vacio(v.marca) || vacio(v.modelo) || vacio(v.nombrePropietario) || vacio(v.telefonoPropietario)) return false;
-    if (v.anio < 1950 || v.anio > 2027) return false;
-    if (!cedulaValida(v.cedulaPropietario)) return false;
-    return true;
+Resultado OperacionesVehiculos::obtenerPorPlaca(const char* placa, Vehiculo& out) {
+    bool hallado = false;
+    EstadoArchivo e = GestorArchivos::recorrer<Vehiculo>(RUTA_VEHICULOS, [&](const Vehiculo& v) {
+        if (!v.estaEliminado() && std::strcmp(v.getPlaca(), placa) == 0) { out = v; hallado = true; return false; }
+        return true;
+    });
+    if (e != ARCH_OK) return RES_ERROR_ARCHIVO;
+    return hallado ? RES_OK : RES_VEHICULO_NO_EXISTE;
 }
 
-// Solo vehiculos ACTIVOS. RES_OK / RES_VEHICULO_NO_EXISTE / RES_ERROR_ARCHIVO
-Resultado obtenerVehiculoPorPlaca(const char* placa, Vehiculo& out) {
-    int total = registrosFisicosVehiculos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Vehiculo v;
-    for (int i = 1; i <= total; i++) {
-        if (leerVehiculoPorID(i, v) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (!v.eliminado && strcmp(v.placa, placa) == 0) { out = v; return RES_OK; }
-    }
-    return RES_VEHICULO_NO_EXISTE;
-}
-
-// RES_OK (activo), RES_VEHICULO_ELIMINADO (existe pero fue eliminado; 'out' igual se llena)
-Resultado obtenerVehiculoPorID(int id, Vehiculo& out, long long* pos) {
-    EstadoArchivo e = leerVehiculoPorID(id, out, pos);
-    if (e != ARCH_OK) return mapear(e, RES_VEHICULO_NO_EXISTE);
-    if (out.eliminado) return RES_VEHICULO_ELIMINADO;
+Resultado OperacionesVehiculos::obtenerPorID(int id, Vehiculo& out, long long* pos) {
+    EstadoArchivo e = GestorArchivos::leerPorID<Vehiculo>(RUTA_VEHICULOS, id, out, pos);
+    if (e == ARCH_ID_INEXISTENTE) return RES_VEHICULO_NO_EXISTE;
+    if (e != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (out.estaEliminado()) return RES_VEHICULO_ELIMINADO;
     return RES_OK;
 }
 
-Resultado registrarVehiculo(Vehiculo datos, int* idNuevo) {
-    aMayusculas(datos.placa);
-    if (!placaValida(datos.placa)) return RES_DATO_INVALIDO;
-    if (!propietarioYModeloValidos(datos)) return RES_DATO_INVALIDO;
-    if (datos.kilometraje < 0) return RES_DATO_INVALIDO;
+Resultado OperacionesVehiculos::registrar(const Vehiculo& datos, int* idNuevo) {
+    if (!datos.estaCompleto()) return RES_DATO_INVALIDO;           // niveles 1 y 2 ya resueltos por la entidad
     Vehiculo existente;
-    Resultado r = obtenerVehiculoPorPlaca(datos.placa, existente);
-    if (r == RES_OK) return RES_DUPLICADO;            // placa unica entre los ACTIVOS
-    if (r != RES_VEHICULO_NO_EXISTE) return r;        // error de archivo
-    if (guardarVehiculo(datos) != ARCH_OK) return RES_ERROR_ARCHIVO;
-    if (idNuevo) *idNuevo = datos.id;
+    Resultado r = obtenerPorPlaca(datos.getPlaca(), existente);
+    if (r == RES_OK) return RES_DUPLICADO;                         // placa unica entre los ACTIVOS (nivel 3)
+    if (r != RES_VEHICULO_NO_EXISTE) return r;
+    Vehiculo nuevo = datos;
+    if (GestorArchivos::guardar(RUTA_VEHICULOS, nuevo) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (idNuevo) *idNuevo = nuevo.getId();
     return RES_OK;
 }
 
-Resultado buscarVehiculosPorPropietario(const char* sub, Vehiculo* res, int max, int* cantidad, bool* hayMas) {
+Resultado OperacionesVehiculos::buscarPorPropietario(const char* sub, Vehiculo* res, int max, int* cantidad, bool* hayMas) {
     *cantidad = 0; *hayMas = false;
-    int total = registrosFisicosVehiculos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Vehiculo v;
-    for (int i = 1; i <= total; i++) {
-        if (leerVehiculoPorID(i, v) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (v.eliminado || !contieneIgnorandoCase(v.nombrePropietario, sub)) continue;
-        if (*cantidad >= max) { *hayMas = true; break; }
+    EstadoArchivo e = GestorArchivos::recorrer<Vehiculo>(RUTA_VEHICULOS, [&](const Vehiculo& v) {
+        if (v.estaEliminado() || !Formatos::contieneIgnorandoCase(v.getNombrePropietario(), sub)) return true;
+        if (*cantidad >= max) { *hayMas = true; return false; }
         res[(*cantidad)++] = v;
-    }
-    return RES_OK;
+        return true;
+    });
+    return e == ARCH_OK ? RES_OK : RES_ERROR_ARCHIVO;
 }
 
-Resultado listarVehiculos(Vehiculo* res, int max, int* cantidad, bool* hayMas) {
+Resultado OperacionesVehiculos::listar(Vehiculo* res, int max, int* cantidad, bool* hayMas) {
     *cantidad = 0; *hayMas = false;
-    int total = registrosFisicosVehiculos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Vehiculo v;
-    for (int i = 1; i <= total; i++) {
-        if (leerVehiculoPorID(i, v) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (v.eliminado) continue;
-        if (*cantidad >= max) { *hayMas = true; break; }
+    EstadoArchivo e = GestorArchivos::recorrer<Vehiculo>(RUTA_VEHICULOS, [&](const Vehiculo& v) {
+        if (v.estaEliminado()) return true;
+        if (*cantidad >= max) { *hayMas = true; return false; }
         res[(*cantidad)++] = v;
-    }
+        return true;
+    });
+    return e == ARCH_OK ? RES_OK : RES_ERROR_ARCHIVO;
+}
+
+Resultado OperacionesVehiculos::actualizar(int id, const Vehiculo& datos) {
+    Vehiculo v;
+    Resultado r = obtenerPorID(id, v);
+    if (r != RES_OK) return r;
+    bool ok = v.setMarca(datos.getMarca()) && v.setModelo(datos.getModelo()) && v.setAnio(datos.getAnio()) &&
+              v.setNombrePropietario(datos.getNombrePropietario()) &&
+              v.setCedulaPropietario(datos.getCedulaPropietario()) &&
+              v.setTelefonoPropietario(datos.getTelefonoPropietario());
+    if (!ok) return RES_DATO_INVALIDO;                             // nada se escribio
+    if (GestorArchivos::sobrescribir(RUTA_VEHICULOS, v) != ARCH_OK) return RES_ERROR_ARCHIVO;
     return RES_OK;
 }
 
-Resultado actualizarVehiculo(int id, Vehiculo datos) {
+Resultado OperacionesVehiculos::eliminar(int id) {
     Vehiculo v;
-    Resultado r = obtenerVehiculoPorID(id, v);
+    Resultado r = obtenerPorID(id, v);
     if (r != RES_OK) return r;
-    if (!propietarioYModeloValidos(datos)) return RES_DATO_INVALIDO;
-    copiar(v.marca, datos.marca, sizeof v.marca);
-    copiar(v.modelo, datos.modelo, sizeof v.modelo);
-    v.anio = datos.anio;
-    copiar(v.nombrePropietario, datos.nombrePropietario, sizeof v.nombrePropietario);
-    copiar(v.cedulaPropietario, datos.cedulaPropietario, sizeof v.cedulaPropietario);
-    copiar(v.telefonoPropietario, datos.telefonoPropietario, sizeof v.telefonoPropietario);
-    if (sobrescribirVehiculo(v) != ARCH_OK) return RES_ERROR_ARCHIVO;
-    return RES_OK;
-}
-
-Resultado eliminarVehiculo(int id) {
-    Vehiculo v;
-    Resultado r = obtenerVehiculoPorID(id, v);
-    if (r != RES_OK) return r;
-    int n = contarOrdenesVehiculo(id);
+    int n = OperacionesOrdenes::contarPorVehiculo(id);
     if (n < 0) return RES_ERROR_ARCHIVO;
-    if (n > 0) return RES_VEHICULO_CON_ORDENES;       // tiene ordenes en cualquier estado
-    if (marcarVehiculoEliminado(id) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (n > 0) return RES_VEHICULO_CON_ORDENES;                    // tiene ordenes en cualquier estado
+    if (GestorArchivos::marcarEliminado<Vehiculo>(RUTA_VEHICULOS, id) != ARCH_OK) return RES_ERROR_ARCHIVO;
     return RES_OK;
 }
