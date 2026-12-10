@@ -14,10 +14,10 @@ Resultado obtenerMecanicoPorID(int id, Mecanico& out) {
 
 // La cedula es unica contra TODOS los mecanicos:
 Resultado registrarMecanico(Mecanico datos, int* idNuevo) {
-    aMayusculas(datos.cedula);
-    aMayusculas(datos.especialidad);
-    if (vacio(datos.nombre) || !cedulaValida(datos.cedula) ||
-        !especialidadValida(datos.especialidad) || !fechaValida(datos.fechaIngreso)) return RES_DATO_INVALIDO;
+    Formatos::aMayusculas(datos.cedula);
+    Formatos::aMayusculas(datos.especialidad);
+    if (vacio(datos.nombre) || !Validaciones::cedulaValida(datos.cedula) ||
+        !Validaciones::especialidadValida(datos.especialidad) || !Validaciones::fechaValida(datos.fechaIngreso)) return RES_DATO_INVALIDO;
     int total = registrosFisicosMecanicos();
     if (total < 0) return RES_ERROR_ARCHIVO;
     Mecanico m;

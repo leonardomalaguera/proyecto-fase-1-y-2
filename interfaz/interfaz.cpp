@@ -141,7 +141,7 @@ bool leerSN(const char* prompt, bool* resp) {
     while (true) {
         if (!leerLinea(prompt, t)) return false;
         mayusculas(t);
-        if (!cedulaValida(t.c_str()) || (int)t.size() >= max) {
+        if (!Validaciones::cedulaValida(t.c_str()) || (int)t.size() >= max) {
             cout << "ERROR: Cedula invalida. Use solo digitos (se admite prefijo V-, E- o J-).\n";
             continue;
         }
@@ -155,7 +155,7 @@ bool leerPlaca(const char* prompt, char* dest, int max) {
     while (true) {
         if (!leerLinea(prompt, t)) return false;
         mayusculas(t);
-        if (!placaValida(t.c_str()) || (int)t.size() >= max) {
+        if (!Validaciones::placaValida(t.c_str()) || (int)t.size() >= max) {
             cout << "ERROR: Placa invalida. Debe ser alfanumerica de 6 o 7 caracteres.\n";
             continue;
         }
@@ -168,7 +168,7 @@ bool leerFecha(const char* prompt, char* dest) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
-        if (!fechaValida(t.c_str())) {
+        if (!Validaciones::fechaValida(t.c_str())) {
             cout << "ERROR: Fecha invalida. Use el formato YYYY-MM-DD con valores reales.\n";
             continue;
         }
@@ -182,7 +182,7 @@ bool leerFecha(const char* prompt, char* dest) {
     while (true) {
         if (!leerLinea(prompt, t)) return false;
         mayusculas(t);
-        if (!especialidadValida(t.c_str()) || (int)t.size() >= max) {
+        if (!Validaciones::especialidadValida(t.c_str()) || (int)t.size() >= max) {
             cout << "ERROR: Especialidad invalida. Valores permitidos: MOTOR, FRENOS, ELECTRICIDAD, SUSPENSION, GENERAL.\n";
             continue;
         }

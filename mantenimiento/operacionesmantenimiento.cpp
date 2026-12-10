@@ -127,6 +127,6 @@ Resultado crearBackup(char* rutaOut, int tam) {
         snprintf (destino, sizeof destino, "%s/%s", carpeta, nombreArchivo(archivos[i]));
         if (!copiarArchivo(archivos[i], destino)) return RES_ERROR_ARCHIVO;
     }
-    copiar(rutaOut, carpeta, tam);
+    Formatos::copiar(rutaOut, carpeta, tam);
     return RES_OK;
 }
