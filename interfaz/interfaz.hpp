@@ -51,4 +51,12 @@ void menuEliminarVehiculo();
 void menuListarVehiculos();
 void menuVehiculos();
 
+void mostrarMecanico(const Mecanico& m);
+void mostrarListaMecanicos(const Mecanico* lista, int cantidad);
+void menuRegistrarMecanico();
+void menuBuscarMecanico();
+void menuListarMecanicos();
+void menuDarBajaMecanico();
+void menuMecanicos();
+
 #endif
