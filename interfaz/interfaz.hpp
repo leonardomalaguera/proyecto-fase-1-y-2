@@ -90,4 +90,8 @@ void menuVerificarIntegridad();
 void menuCrearBackup();
 void menuMantenimiento();
 
+struct Taller;
+void menuPrincipal(Taller& taller);
+bool pedirDatosTaller(Taller& t);
+
 #endif

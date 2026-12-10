@@ -9,7 +9,7 @@ interfaz/interfaz.o: interfaz/interfaz.cpp interfaz/Interfaz.hpp \
  persistencia/archivoheader.hpp repuestos/OperacionesRepuestos.hpp \
  repuestos/repuesto.hpp utilidades/Constantes.hpp \
  utilidades/Validaciones.hpp vehiculos/OperacionesVehiculos.hpp \
- vehiculos/vehiculos.hpp
+ vehiculos/vehiculos.hpp taller/Taller.hpp
 interfaz/Interfaz.hpp:
 utilidades/Resultado.hpp:
 reportes/OperacionesReportes.hpp:
@@ -32,3 +32,4 @@ utilidades/Constantes.hpp:
 utilidades/Validaciones.hpp:
 vehiculos/OperacionesVehiculos.hpp:
 vehiculos/vehiculos.hpp:
+taller/Taller.hpp:
