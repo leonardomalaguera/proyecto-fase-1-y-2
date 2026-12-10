@@ -1,14 +1,5 @@
-proyecto.o: proyecto.cpp taller/taller.hpp \
- persistencia/gestorarchivos.hpp persistencia/ArchivoHeader.hpp \
- persistencia/persistenciaentidades.hpp ordenes/ordenservicio.hpp \
- ordenes/detalleorden.hpp persistencia/gestorarchivos.hpp \
- interfaz/interfaz.hpp utilidades/Resultado.hpp
-taller/taller.hpp:
-persistencia/gestorarchivos.hpp:
-persistencia/ArchivoHeader.hpp:
-persistencia/persistenciaentidades.hpp:
-ordenes/ordenservicio.hpp:
-ordenes/detalleorden.hpp:
-persistencia/gestorarchivos.hpp:
-interfaz/interfaz.hpp:
+proyecto.o: proyecto.cpp interfaz/Interfaz.hpp utilidades/Resultado.hpp \
+ taller/OperacionesTaller.hpp
+interfaz/Interfaz.hpp:
 utilidades/Resultado.hpp:
+taller/OperacionesTaller.hpp:

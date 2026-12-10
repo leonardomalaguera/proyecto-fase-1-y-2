@@ -83,7 +83,7 @@ float OrdenServicio::calcularTotal() const { return manoObra + calcularSubtotalR
 // ---------------- transiciones de estado ----------------
 ResultadoOrden OrdenServicio::cerrar(float mano, const char* fechaCierre_) {
     if (!estaAbierta()) return ResultadoOrden::ESTADO_INVALIDO;
-    if (!Validaciones::mayorOIgual(mano, 0) || !Validaciones::fechaValida(fechaCierre_)) return ResultadoOrden::DATO_INVALIDO;
+    if (!Validaciones::mayorOIgual(mano, 0.0f) || !Validaciones::fechaValida(fechaCierre_)) return ResultadoOrden::DATO_INVALIDO;
     if (numDetalles == 0 && mano <= 0) return ResultadoOrden::ORDEN_VACIA;
     manoObra = mano;
     Formatos::copiar(estado, "CERRADA", sizeof estado);

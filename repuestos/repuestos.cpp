@@ -46,7 +46,7 @@ bool Repuesto::setMarca(const char* v) {
 }
 
 bool Repuesto::setPrecio(float v) {
-    if (!Validaciones::mayorQue(v, 0)) return false;
+    if (!Validaciones::mayorQue(v, 0.0f)) return false;
     precio = v;
     return true;
 }
@@ -79,7 +79,7 @@ bool Repuesto::estaBajoStock() const { return stock <= stockMinimo; }
 
 bool Repuesto::estaCompleto() const {
     return Validaciones::noVacio(codigo) && Validaciones::noVacio(nombre) && Validaciones::noVacio(marca) &&
-           Validaciones::mayorQue(precio, 0) && Validaciones::mayorOIgual(stock, 0) &&
+           Validaciones::mayorQue(precio, 0.0f) && Validaciones::mayorOIgual(stock, 0) &&
            Validaciones::mayorOIgual(stockMinimo, 0);
 }
 
