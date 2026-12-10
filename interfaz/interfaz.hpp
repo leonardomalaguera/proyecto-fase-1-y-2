@@ -59,4 +59,26 @@ void menuListarMecanicos();
 void menuDarBajaMecanico();
 void menuMecanicos();
 
+void mostrarRepuesto(const Repuesto& r);
+void mostrarListaRepuestos(const Repuesto* lista, int cantidad);
+void menuRegistrarRepuesto();
+void menuBuscarRepuesto();
+void menuEntradaMercancia();
+void menuCambiarPrecio();
+void menuEliminarRepuesto();
+void menuListarRepuestos();
+void menuInventario();
+
+struct OrdenServicio;
+void mostrarOrden(const OrdenServicio& o);
+void mostrarListaOrdenes(const OrdenServicio* lista, int cantidad);
+void menuAbrirOrden();
+void menuAgregarRepuestoOrden();
+void menuQuitarRepuestoOrden();
+void menuCerrarOrden();
+void menuAnularOrden();
+void menuVerDetalleOrden();
+void menuListarOrdenes();
+void menuOrdenes();
+
 #endif
