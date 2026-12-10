@@ -1,116 +1,102 @@
 #include "repuestos/operacionesrepuestos.hpp"
 #include <cstring>
-#include "persistencia/persistenciaentidades.hpp"
 #include "utilidades/validaciones.hpp"
 #include "utilidades/formatos.hpp"
 #include "ordenes/ordenservicio.hpp"
 
-// REPUESTOS
-// RES_OK (activo), RES_REPUESTO_ELIMINADO ('out' igual se llena), RES_REPUESTO_NO_EXISTE, RES_ERROR_ARCHIVO
-Resultado obtenerRepuestoPorID(int id, Repuesto& out, long long* pos) {
-    EstadoArchivo e = leerRepuestoPorID(id, out, pos);
-    if (e != ARCH_OK) return mapear(e, RES_REPUESTO_NO_EXISTE);
-    if (out.eliminado) return RES_REPUESTO_ELIMINADO;
+#include "persistencia/GestorArchivos.hpp"
+#include "persistencia/Rutas.hpp"
+#include "repuestos/Repuesto.hpp"
+#include "utilidades/Formatos.hpp"
+
+Resultado OperacionesRepuestos::obtenerPorID(int id, Repuesto& out, long long* pos) {
+    EstadoArchivo e = GestorArchivos::leerPorID<Repuesto>(RUTA_REPUESTOS, id, out, pos);
+    if (e == ARCH_ID_INEXISTENTE) return RES_REPUESTO_NO_EXISTE;
+    if (e != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (out.estaEliminado()) return RES_REPUESTO_ELIMINADO;
     return RES_OK;
 }
 
-// Solo activos
-Resultado obtenerRepuestoPorCodigo(const char* codigo, Repuesto& out) {
-    int total = registrosFisicosRepuestos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Repuesto r;
-    for (int i = 1; i <= total; i++) {
-        if (leerRepuestoPorID(i, r) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (!r.eliminado && strcmp(r.codigo, codigo) == 0) { out = r; return RES_OK; }
-    }
-    return RES_REPUESTO_NO_EXISTE;
+Resultado OperacionesRepuestos::obtenerPorCodigo(const char* codigo, Repuesto& out) {
+    bool hallado = false;
+    EstadoArchivo e = GestorArchivos::recorrer<Repuesto>(RUTA_REPUESTOS, [&](const Repuesto& r) {
+        if (!r.estaEliminado() && std::strcmp(r.getCodigo(), codigo) == 0) { out = r; hallado = true; return false; }
+        return true;
+    });
+    if (e != ARCH_OK) return RES_ERROR_ARCHIVO;
+    return hallado ? RES_OK : RES_REPUESTO_NO_EXISTE;
 }
 
-Resultado registrarRepuesto(Repuesto datos, int* idNuevo) {
-    aMayusculas(datos.codigo);
-    if (vacio(datos.codigo) || vacio(datos.nombre) || vacio(datos.marca) ||
-        datos.precio <= 0 || datos.stock < 0 || datos.stockMinimo < 0) return RES_DATO_INVALIDO;
+Resultado OperacionesRepuestos::registrar(const Repuesto& datos, int* idNuevo) {
+    if (!datos.estaCompleto()) return RES_DATO_INVALIDO;
     Repuesto existente;
-    Resultado r = obtenerRepuestoPorCodigo(datos.codigo, existente);
-    if (r == RES_OK) return RES_DUPLICADO;
+    Resultado r = obtenerPorCodigo(datos.getCodigo(), existente);
+    if (r == RES_OK) return RES_DUPLICADO;                 // codigo unico entre activos
     if (r != RES_REPUESTO_NO_EXISTE) return r;
-    if (guardarRepuesto(datos) != ARCH_OK) return RES_ERROR_ARCHIVO;
-    if (idNuevo) *idNuevo = datos.id;
+    Repuesto nuevo = datos;
+    if (GestorArchivos::guardar(RUTA_REPUESTOS, nuevo) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (idNuevo) *idNuevo = nuevo.getId();
     return RES_OK;
 }
 
-// Codigo o nombre parcial, sin distinguir mayusculas. Solo activos.
-Resultado buscarRepuestosPorTexto(const char* sub, Repuesto* res, int max, int* cantidad, bool* hayMas) {
+Resultado OperacionesRepuestos::buscarPorTexto(const char* sub, Repuesto* res, int max, int* cantidad, bool* hayMas) {
     *cantidad = 0; *hayMas = false;
-    int total = registrosFisicosRepuestos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Repuesto r;
-    for (int i = 1; i <= total; i++) {
-        if (leerRepuestoPorID(i, r) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (r.eliminado) continue;
-        if (!contieneIgnorandoCase(r.codigo, sub) && !contieneIgnorandoCase(r.nombre, sub)) continue;
-        if (*cantidad >= max) { *hayMas = true; break; }
+    EstadoArchivo e = GestorArchivos::recorrer<Repuesto>(RUTA_REPUESTOS, [&](const Repuesto& r) {
+        if (r.estaEliminado()) return true;
+        if (!Formatos::contieneIgnorandoCase(r.getCodigo(), sub) && !Formatos::contieneIgnorandoCase(r.getNombre(), sub)) return true;
+        if (*cantidad >= max) { *hayMas = true; return false; }
         res[(*cantidad)++] = r;
-    }
-    return RES_OK;
+        return true;
+    });
+    return e == ARCH_OK ? RES_OK : RES_ERROR_ARCHIVO;
 }
 
-Resultado listarRepuestos(Repuesto* res, int max, int* cantidad, bool* hayMas) {
+Resultado OperacionesRepuestos::listar(Repuesto* res, int max, int* cantidad, bool* hayMas) {
     *cantidad = 0; *hayMas = false;
-    int total = registrosFisicosRepuestos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Repuesto r;
-    for (int i = 1; i <= total; i++) {
-        if (leerRepuestoPorID(i, r) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (r.eliminado) continue;
-        if (*cantidad >= max) { *hayMas = true; break; }
+    EstadoArchivo e = GestorArchivos::recorrer<Repuesto>(RUTA_REPUESTOS, [&](const Repuesto& r) {
+        if (r.estaEliminado()) return true;
+        if (*cantidad >= max) { *hayMas = true; return false; }
         res[(*cantidad)++] = r;
-    }
-    return RES_OK;
+        return true;
+    });
+    return e == ARCH_OK ? RES_OK : RES_ERROR_ARCHIVO;
 }
 
-Resultado registrarEntradaMercancia(int idRepuesto, int cantidad) {
+Resultado OperacionesRepuestos::registrarEntrada(int idRepuesto, int cantidad) {
     Repuesto r;
-    Resultado res = obtenerRepuestoPorID(idRepuesto, r);
+    Resultado res = obtenerPorID(idRepuesto, r);
     if (res != RES_OK) return res;
-    if (cantidad <= 0) return RES_DATO_INVALIDO;
-    r.stock += cantidad;
-    if (sobrescribirRepuesto(r) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (!r.agregarStock(cantidad)) return RES_DATO_INVALIDO;
+    if (GestorArchivos::sobrescribir(RUTA_REPUESTOS, r) != ARCH_OK) return RES_ERROR_ARCHIVO;
     return RES_OK;
 }
 
-Resultado cambiarPrecioRepuesto(int idRepuesto, float nuevoPrecio) {
+Resultado OperacionesRepuestos::cambiarPrecio(int idRepuesto, float nuevoPrecio) {
     Repuesto r;
-    Resultado res = obtenerRepuestoPorID(idRepuesto, r);
+    Resultado res = obtenerPorID(idRepuesto, r);
     if (res != RES_OK) return res;
-    if (nuevoPrecio <= 0) return RES_DATO_INVALIDO;
-    r.precio = nuevoPrecio;   // las ordenes conservan su propio precioUnitario
-    if (sobrescribirRepuesto(r) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (!r.setPrecio(nuevoPrecio)) return RES_DATO_INVALIDO;   // las ordenes conservan su propio precio historico
+    if (GestorArchivos::sobrescribir(RUTA_REPUESTOS, r) != ARCH_OK) return RES_ERROR_ARCHIVO;
     return RES_OK;
 }
 
-// *enUso = true si el repuesto aparece en el detalle de CUALQUIER orden (cualquier estado)
-Resultado repuestoEnUso(int idRepuesto, bool* enUso) {
+Resultado OperacionesRepuestos::estaEnUso(int idRepuesto, bool* enUso) {
     *enUso = false;
-    int total = registrosFisicosOrdenes();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    OrdenServicio o;
-    for (int i = 1; i <= total; i++) {
-        if (leerOrdenPorID(i, o) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        for (int j = 0; j < o.numDetalles && j < MAX_DETALLES; j++)
-            if (o.detalles[j].idRepuesto == idRepuesto) { *enUso = true; return RES_OK; }
-    }
-    return RES_OK;
+    EstadoArchivo e = GestorArchivos::recorrer<OrdenServicio>(RUTA_ORDENES, [&](const OrdenServicio& o) {
+        if (o.buscarLinea(idRepuesto) >= 0) { *enUso = true; return false; }
+        return true;
+    });
+    return e == ARCH_OK ? RES_OK : RES_ERROR_ARCHIVO;
 }
 
-Resultado eliminarRepuesto(int idRepuesto) {
+Resultado OperacionesRepuestos::eliminar(int idRepuesto) {
     Repuesto r;
-    Resultado res = obtenerRepuestoPorID(idRepuesto, r);
+    Resultado res = obtenerPorID(idRepuesto, r);
     if (res != RES_OK) return res;
     bool enUso;
-    res = repuestoEnUso(idRepuesto, &enUso);
+    res = estaEnUso(idRepuesto, &enUso);
     if (res != RES_OK) return res;
     if (enUso) return RES_REPUESTO_EN_USO;
-    if (marcarRepuestoEliminado(idRepuesto) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (GestorArchivos::marcarEliminado<Repuesto>(RUTA_REPUESTOS, idRepuesto) != ARCH_OK) return RES_ERROR_ARCHIVO;
     return RES_OK;
 }
