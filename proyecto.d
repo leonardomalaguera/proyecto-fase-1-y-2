@@ -11,7 +11,8 @@ proyecto.o: proyecto.cpp utilidades/constantes.hpp \
  vehiculos/vehiculos.hpp mecanicos/operacionesmecanicos.hpp \
  mecanicos/mecanico.hpp repuestos/operacionesrepuestos.hpp \
  repuestos/repuesto.hpp mantenimiento/operacionesmantenimiento.hpp \
- utilidades/constantes.hpp reportes/operacionesreportes.hpp
+ utilidades/constantes.hpp reportes/operacionesreportes.hpp \
+ interfaz/interfaz.hpp utilidades/Resultado.hpp
 utilidades/constantes.hpp:
 utilidades/resultado.hpp:
 persistencia/rutas.hpp:
@@ -41,3 +42,5 @@ repuestos/repuesto.hpp:
 mantenimiento/operacionesmantenimiento.hpp:
 utilidades/constantes.hpp:
 reportes/operacionesreportes.hpp:
+interfaz/interfaz.hpp:
+utilidades/Resultado.hpp:

@@ -7,6 +7,7 @@
 #include "mecanicos/OperacionesMecanicos.hpp"
 #include "ordenes/OperacionesOrdenes.hpp"
 #include "ordenes/OrdenServicio.hpp"
+#include "persistencia/ArchivoHeader.hpp"
 #include "persistencia/PersistenciaEntidades.hpp"
 #include "repuestos/OperacionesRepuestos.hpp"
 #include "utilidades/Constantes.hpp"
@@ -24,24 +25,24 @@ using namespace std;
 #endif
 
 using namespace std;
-static bool gEOF = false;
-static bool gEco = !ES_TTY();
+ bool gEOF = false;
+ bool gEco = !ES_TTY();
 
 bool entradaTerminada() { return gEOF; }
 
 //lectura de entrada
-static void mayusculas(string& s) {
+void mayusculas(string& s) {
     for (size_t i = 0; i < s.size(); i++) s[i] = (char)toupper((unsigned char)s[i]);
 }
 
-static void recortar(string& s) {
+void recortar(string& s) {
     size_t a = 0, b = s.size();
     while (a < b && isspace((unsigned char)s[a])) a++;
     while (b > a && isspace((unsigned char)s[b - 1])) b--;
     s = s.substr(a, b - a);
 }
 
-static bool igualCI(const string& a, const char* b) {
+bool igualCI(const string& a, const char* b) {
     if (a.size() != strlen(b)) return false;
     for (size_t i = 0; i < a.size(); i++)
         if (toupper((unsigned char)a[i]) != toupper((unsigned char)b[i])) return false;
@@ -50,7 +51,7 @@ static bool igualCI(const string& a, const char* b) {
 
 
 //devuelve false si el usuario escribe cancelar o si se acabo la entrada.
-static bool leerLinea(const char* prompt, string& out) {
+ bool leerLinea(const char* prompt, string& out) {
     cout << prompt << std::flush;
     if (!getline(cin, out)) {
         gEOF = true;
@@ -66,7 +67,7 @@ static bool leerLinea(const char* prompt, string& out) {
     return true;
 }
 
-static bool leerTexto(const char* prompt, char* dest, int max) {
+ bool leerTexto(const char* prompt, char* dest, int max) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -80,7 +81,7 @@ static bool leerTexto(const char* prompt, char* dest, int max) {
     }
 }
 
-static bool leerEntero(const char* prompt, int* out, long minV, long maxV) {
+bool leerEntero(const char* prompt, int* out, long minV, long maxV) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -100,7 +101,7 @@ static bool leerEntero(const char* prompt, int* out, long minV, long maxV) {
     }
 }
 
-static bool leerFloat(const char* prompt, float* out, double minV, bool estricto) {
+ bool leerFloat(const char* prompt, float* out, double minV, bool estricto) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -120,7 +121,7 @@ static bool leerFloat(const char* prompt, float* out, double minV, bool estricto
     }
 }
 
-static bool leerSN(const char* prompt, bool* resp) {
+bool leerSN(const char* prompt, bool* resp) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -131,7 +132,7 @@ static bool leerSN(const char* prompt, bool* resp) {
     }
 }
 
-static bool leerCedula(const char* prompt, char* dest, int max) {
+ bool leerCedula(const char* prompt, char* dest, int max) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -145,7 +146,7 @@ static bool leerCedula(const char* prompt, char* dest, int max) {
     }
 }
 
-static bool leerPlaca(const char* prompt, char* dest, int max) {
+bool leerPlaca(const char* prompt, char* dest, int max) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -159,7 +160,7 @@ static bool leerPlaca(const char* prompt, char* dest, int max) {
     }
 }
 
-static bool leerFecha(const char* prompt, char* dest) {
+bool leerFecha(const char* prompt, char* dest) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -172,7 +173,7 @@ static bool leerFecha(const char* prompt, char* dest) {
     }
 }
 
-static bool leerEspecialidad(const char* prompt, char* dest, int max) {
+ bool leerEspecialidad(const char* prompt, char* dest, int max) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -186,7 +187,7 @@ static bool leerEspecialidad(const char* prompt, char* dest, int max) {
     }
 }
 
-static bool leerCodigo(const char* prompt, char* dest, int max) {
+bool leerCodigo(const char* prompt, char* dest, int max) {
     string t;
     while (true) {
         if (!leerLinea(prompt, t)) return false;
@@ -198,18 +199,18 @@ static bool leerCodigo(const char* prompt, char* dest, int max) {
     }
 }
 
-static bool leerOpcion(int* op, int maxOp) {
+bool leerOpcion(int* op, int maxOp) {
     return leerEntero("Seleccione una opcion: ", op, 0, maxOp);
 }
 
-static int largoUtf8(const char* s) {
+ int largoUtf8(const char* s) {
     int n = 0;
     for (; *s; ++s) if (((unsigned char)*s & 0xC0) != 0x80) n++;
     return n;
 }
 
 // Imprime s ocupando exactamente 'ancho' caracteres.
-static void imprimirPad(const char* s, int ancho, bool derecha) {
+void imprimirPad(const char* s, int ancho, bool derecha) {
     string r;
     int n = 0;
     const char* p = s;
@@ -229,15 +230,15 @@ static void imprimirPad(const char* s, int ancho, bool derecha) {
     else cout << r << string(pad, ' ');
 }
 
-static void rep(const char* s, int n) { for (int i = 0; i < n; i++) cout << s; }
+void rep(const char* s, int n) { for (int i = 0; i < n; i++) cout << s; }
 
-static void celda(const char* s, int ancho, bool derecha = false) {
+void celda(const char* s, int ancho, bool derecha ) {
     cout << ' ';
     imprimirPad(s, ancho - 2, derecha);
     cout << ' ';
 }
 
-static void lineaTabla(const char* izq, const char* med, const char* der, const int* w, int n) {
+ void lineaTabla(const char* izq, const char* med, const char* der, const int* w, int n) {
     cout << izq;
     for (int i = 0; i < n; i++) {
         rep("-", w[i]);
@@ -246,7 +247,7 @@ static void lineaTabla(const char* izq, const char* med, const char* der, const 
     cout << der << "\n";
 }
 
-static void filaMenu(const char* txt, bool centrar) {
+ void filaMenu(const char* txt, bool centrar) {
     const int ancho = 43;
     cout << "|";
     if (centrar) {
@@ -261,7 +262,7 @@ static void filaMenu(const char* txt, bool centrar) {
     cout << "|\n";
 }
 
-static void caja(const char* titulo, const char* sub, const char* const* items, int n) {
+void caja(const char* titulo, const char* sub, const char* const* items, int n) {
     cout << "+"; rep("-", 43); cout << "-\n";
     filaMenu(titulo, true);
     if (sub) filaMenu(sub, true);
@@ -270,36 +271,36 @@ static void caja(const char* titulo, const char* sub, const char* const* items, 
     cout << "+"; rep("-", 43); cout << "+\n";
 }
 
-static void fmtMoneda(char* buf, size_t n, float v) { snprintf(buf, n, "%.2f", v); }
+void fmtMoneda(char* buf, size_t n, float v) { snprintf(buf, n, "%.2f", v); }
 
 // convierte un time_t guardado en disco a texto legible AAAA-MM-DD HH:MM
-static void fmtFechaHora(char* buf, size_t n, time_t t) {
+void fmtFechaHora(char* buf, size_t n, time_t t) {
     struct tm* l = localtime(&t);
     if (l) strftime(buf, n, "%Y-%m-%d %H:%M", l);
     else snprintf(buf, n, "-");
 }
 
-static void avisarSiHayMas(bool hayMas) {
+void avisarSiHayMas(bool hayMas) {
     if (hayMas) cout << "AVISO: hay mas resultados; se muestran solo los primeros " << MAX_RESULTADOS
                      << ". Refine la busqueda para ver el resto.\n";
 }
 
 // Cargan una COPIA del registro para poder mostrar su nombre.
-static bool cargarVehiculo(int id, Vehiculo& v) {
+bool cargarVehiculo(int id, Vehiculo& v) {
     Resultado r = obtenerVehiculoPorID(id, v);
     return r == RES_OK || r == RES_VEHICULO_ELIMINADO;
 }
-static bool cargarMecanico(int id, Mecanico& m) {
+bool cargarMecanico(int id, Mecanico& m) {
     Resultado r = obtenerMecanicoPorID(id, m);
     return r == RES_OK || r == RES_MECANICO_DADO_BAJA;
 }
-static bool cargarRepuesto(int id, Repuesto& rp) {
+bool cargarRepuesto(int id, Repuesto& rp) {
     Resultado r = obtenerRepuestoPorID(id, rp);
     return r == RES_OK || r == RES_REPUESTO_ELIMINADO;
 }
 
 // Traduce un Resultado de la logica a un mensaje. Los datos de contexto.
-static void mostrarError(Resultado r, int idOrden, int idVeh, int idMec, int idRep, int cantidad, int km) {
+void mostrarError(Resultado r, int idOrden, int idVeh, int idMec, int idRep, int cantidad, int km) {
     Vehiculo v;      bool hayV = idVeh > 0 && cargarVehiculo(idVeh, v);
     Mecanico m;      bool hayM = idMec > 0 && cargarMecanico(idMec, m);
     Repuesto rp;     bool hayR = idRep > 0 && cargarRepuesto(idRep, rp);
@@ -367,5 +368,177 @@ static void mostrarError(Resultado r, int idOrden, int idVeh, int idMec, int idR
             cout << "ERROR: La orden #" << idOrden << " ya alcanzo el limite de " << MAX_DETALLES
                  << " lineas de detalle; el repuesto no se agrego.\n";
             break;
+    }
+}
+
+// ---------------- VEHICULOS ----------------
+void mostrarVehiculo(const Vehiculo& v) {
+    char fecha[24];
+    fmtFechaHora(fecha, sizeof fecha, v.fechaCreacion);
+    cout << "\nVehiculo: " << v.placa << " - " << v.marca << " " << v.modelo << " " << v.anio << "\n";
+    cout << "  Kilometraje : " << v.kilometraje << " km\n";
+    cout << "  Propietario : " << v.nombrePropietario << " (Cedula: " << v.cedulaPropietario << ")\n";
+    cout << "  Telefono    : " << v.telefonoPropietario << "\n";
+    cout << "  Registrado  : " << fecha << " (ID " << v.id << ")\n";
+}
+
+void mostrarListaVehiculos(const Vehiculo* lista, int cantidad) {
+    const int w[] = {6, 11, 24, 7, 10, 22};
+    cout << "\n";
+    lineaTabla("╔", "╦", "╗", w, 6);
+    cout << "|"; celda("ID", w[0]); cout << "|"; celda("Placa", w[1]); cout << "|"; celda("Vehiculo", w[2]);
+    cout << "|"; celda("Ano", w[3]); cout << "|"; celda("Km", w[4]); cout << "|"; celda("Propietario", w[5]); cout << "|\n";
+    lineaTabla("+", "-", "+", w, 6);
+    for (int i = 0; i < cantidad; i++) {
+        const Vehiculo& v = lista[i];
+        char b0[16], nom[120], b3[16], b4[16];
+        snprintf(b0, sizeof b0, "%d", v.id);
+        snprintf(nom, sizeof nom, "%s %s", v.marca, v.modelo);
+        snprintf(b3, sizeof b3, "%d", v.anio);
+        snprintf(b4, sizeof b4, "%d", v.kilometraje);
+        cout << "|"; celda(b0, w[0]); cout << "|"; celda(v.placa, w[1]); cout << "|"; celda(nom, w[2]);
+        cout << "|"; celda(b3, w[3]); cout << "|"; celda(b4, w[4], true); cout << "|"; celda(v.nombrePropietario, w[5]); cout << "|\n";
+    }
+    lineaTabla("+", "-", "+", w, 6);
+    cout << "Total de vehiculos mostrados: " << cantidad << "\n";
+}
+
+void menuRegistrarVehiculo() {
+    cout << "\n--- REGISTRAR VEHICULO (escriba CANCELAR en cualquier momento para abortar) ---\n";
+    Vehiculo d;
+    memset(&d, 0, sizeof d);
+    if (!leerPlaca("Placa: ", d.placa, sizeof d.placa)) return;
+    Vehiculo existente;
+    if (obtenerVehiculoPorPlaca(d.placa, existente) == RES_OK) {
+        cout << "ERROR: La placa '" << d.placa << "' ya esta registrada.\n";
+        return;
+    }
+    if (!leerTexto("Marca: ", d.marca, sizeof d.marca)) return;
+    if (!leerTexto("Modelo: ", d.modelo, sizeof d.modelo)) return;
+    if (!leerEntero("Año (1950-2027): ", &d.anio, 1950, 2027)) return;
+    if (!leerEntero("Kilometraje: ", &d.kilometraje, 0, INT_MAX)) return;
+    if (!leerTexto("Nombre del propietario: ", d.nombrePropietario, sizeof d.nombrePropietario)) return;
+    if (!leerCedula("Cedula del propietario: ", d.cedulaPropietario, sizeof d.cedulaPropietario)) return;
+    if (!leerTexto("Telefono del propietario: ", d.telefonoPropietario, sizeof d.telefonoPropietario)) return;
+    bool ok;
+    if (!leerSN("Confirmar el registro (S/N): ", &ok)) return;
+    if (!ok) { cout << "Registro descartado.\n"; return; }
+    int idNuevo = 0;
+    Resultado res = registrarVehiculo(d, &idNuevo);
+    if (res == RES_OK) cout << "Vehiculo '" << d.placa << "' (" << d.marca << " " << d.modelo << ") registrado correctamente (ID " << idNuevo << ").\n";
+    else mostrarError(res, 0, 0, 0, 0, 0, 0);
+}
+
+void menuBuscarVehiculo() {
+    cout << "\nBuscar por: 1. Placa   2. Propietario   3. ID\n";
+    int modo;
+    if (!leerEntero("Seleccione: ", &modo, 1, 3)) return;
+    if (modo == 1) {
+        char placa[10];
+        if (!leerPlaca("Placa exacta: ", placa, sizeof placa)) return;
+        Vehiculo v;
+        Resultado r = obtenerVehiculoPorPlaca(placa, v);
+        if (r == RES_OK) mostrarVehiculo(v);
+        else if (r == RES_VEHICULO_NO_EXISTE) cout << "ERROR: No existe un vehiculo con la placa '" << placa << "'.\n";
+        else mostrarError(r, 0, 0, 0, 0, 0, 0);
+    } else if (modo == 2) {
+        char sub[100];
+        if (!leerTexto("Nombre del propietario (parcial): ", sub, sizeof sub)) return;
+        Vehiculo lista[MAX_RESULTADOS];
+        int n;
+        bool hayMas;
+        Resultado r = buscarVehiculosPorPropietario(sub, lista, MAX_RESULTADOS, &n, &hayMas);
+        if (r != RES_OK) { mostrarError(r, 0, 0, 0, 0, 0, 0); return; }
+        if (n == 0) cout << "No hay vehiculos cuyo propietario contenga '" << sub << "'.\n";
+        else { mostrarListaVehiculos(lista, n); avisarSiHayMas(hayMas); }
+    } else {
+        int id;
+        if (!leerEntero("ID del vehiculo: ", &id, 1, INT_MAX)) return;
+        Vehiculo v;
+        long long pos = -1;
+        Resultado r = obtenerVehiculoPorID(id, v, &pos);
+        if (r == RES_OK || r == RES_VEHICULO_ELIMINADO) {
+            // mensaje de depuracion: prueba del acceso directo por calculo de posicion
+            cout << "[DEPURACION] Vehiculo ID " << id << " leido en la posicion " << pos << " bytes (header "
+                 << sizeof(ArchivoHeader) << " + indice " << (id - 1) << " x " << sizeof(Vehiculo) << " bytes)\n";
+            if (r == RES_OK) mostrarVehiculo(v);
+            else cout << "El vehiculo con ID " << id << " (placa " << v.placa << ") fue ELIMINADO y no esta disponible.\n";
+        }
+        else if (r == RES_VEHICULO_NO_EXISTE) cout << "ERROR: No existe un vehiculo con ID " << id << ".\n";
+        else mostrarError(r, 0, 0, 0, 0, 0, 0);
+    }
+}
+
+void menuActualizarVehiculo() {
+    cout << "\n--- ACTUALIZAR VEHICULO (escriba CANCELAR para abortar) ---\n";
+    char placa[10];
+    if (!leerPlaca("Placa del vehiculo a actualizar: ", placa, sizeof placa)) return;
+    Vehiculo v;
+    Resultado r = obtenerVehiculoPorPlaca(placa, v);
+    if (r == RES_VEHICULO_NO_EXISTE) { cout << "ERROR: No existe un vehiculo con la placa '" << placa << "'.\n"; return; }
+    if (r != RES_OK) { mostrarError(r, 0, 0, 0, 0, 0, 0); return; }
+    mostrarVehiculo(v);
+    cout << "(La placa, el kilometraje y la fecha de registro no se modifican)\n";
+    Vehiculo d;
+    memset(&d, 0, sizeof d);
+    if (!leerTexto("Nueva marca: ", d.marca, sizeof d.marca)) return;
+    if (!leerTexto("Nuevo modelo: ", d.modelo, sizeof d.modelo)) return;
+    if (!leerEntero("Nuevo ano (1950-2027): ", &d.anio, 1950, 2027)) return;
+    if (!leerTexto("Nuevo nombre del propietario: ", d.nombrePropietario, sizeof d.nombrePropietario)) return;
+    if (!leerCedula("Nueva cedula del propietario: ", d.cedulaPropietario, sizeof d.cedulaPropietario)) return;
+    if (!leerTexto("Nuevo telefono del propietario: ", d.telefonoPropietario, sizeof d.telefonoPropietario)) return;
+    bool ok;
+    if (!leerSN("Confirmar la actualizacion (S/N): ", &ok)) return;
+    if (!ok) { cout << "Actualizacion descartada.\n"; return; }
+    r = actualizarVehiculo(v.id, d);
+    if (r == RES_OK) cout << "Vehiculo '" << placa << "' actualizado correctamente.\n";
+    else mostrarError(r, 0, v.id, 0, 0, 0, 0);
+}
+
+void menuEliminarVehiculo() {
+    cout << "\n--- ELIMINAR VEHICULO (escriba CANCELAR para abortar) ---\n";
+    char placa[10];
+    if (!leerPlaca("Placa del vehiculo a eliminar: ", placa, sizeof placa)) return;
+    Vehiculo v;
+    Resultado r = obtenerVehiculoPorPlaca(placa, v);
+    if (r == RES_VEHICULO_NO_EXISTE) { cout << "ERROR: No existe un vehiculo con la placa '" << placa << "'.\n"; return; }
+    if (r != RES_OK) { mostrarError(r, 0, 0, 0, 0, 0, 0); return; }
+    int n = contarOrdenesVehiculo(v.id);
+    if (n < 0) { mostrarError(RES_ERROR_ARCHIVO, 0, 0, 0, 0, 0, 0); return; }
+    if (n > 0) { mostrarError(RES_VEHICULO_CON_ORDENES, 0, v.id, 0, 0, 0, 0); return; }
+    bool ok;
+    if (!leerSN("Confirmar la eliminacion (S/N): ", &ok)) return;
+    if (!ok) { cout << "Eliminacion descartada.\n"; return; }
+    r = eliminarVehiculo(v.id);
+    if (r == RES_OK) cout << "Vehiculo '" << placa << "' eliminado (borrado logico: el registro se conserva en el archivo).\n";
+    else mostrarError(r, 0, v.id, 0, 0, 0, 0);
+}
+
+void menuListarVehiculos() {
+    Vehiculo lista[MAX_RESULTADOS];
+    int n;
+    bool hayMas;
+    Resultado r = listarVehiculos(lista, MAX_RESULTADOS, &n, &hayMas);
+    if (r != RES_OK) { mostrarError(r, 0, 0, 0, 0, 0, 0); return; }
+    if (n == 0) cout << "No hay vehiculos registrados.\n";
+    else { mostrarListaVehiculos(lista, n); avisarSiHayMas(hayMas); }
+}
+
+void menuVehiculos() {
+    const char* items[] = {"1. Registrar vehiculo", "2. Buscar vehiculo", "3. Actualizar vehiculo",
+                           "4. Eliminar vehiculo", "5. Listar vehiculos", "0. Volver al menu principal"};
+    while (!gEOF) {
+        cout << "\n";
+        caja("GESTION DE VEHICULOS", nullptr, items, 6);
+        int op;
+        if (!leerOpcion(&op, 5)) continue;
+        switch (op) {
+            case 1: menuRegistrarVehiculo(); break;
+            case 2: menuBuscarVehiculo(); break;
+            case 3: menuActualizarVehiculo(); break;
+            case 4: menuEliminarVehiculo(); break;
+            case 5: menuListarVehiculos(); break;
+            case 0: return;
+        }
     }
 }

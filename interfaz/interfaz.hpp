@@ -42,4 +42,13 @@ bool cargarMecanico(int id, Mecanico& m);
 bool cargarRepuesto(int id, Repuesto& rp);
 void mostrarError(Resultado r, int idOrden, int idVeh, int idMec, int idRep, int cantidad, int km);
 
+void mostrarVehiculo(const Vehiculo& v);
+void mostrarListaVehiculos(const Vehiculo* lista, int cantidad);
+void menuRegistrarVehiculo();
+void menuBuscarVehiculo();
+void menuActualizarVehiculo();
+void menuEliminarVehiculo();
+void menuListarVehiculos();
+void menuVehiculos();
+
 #endif
