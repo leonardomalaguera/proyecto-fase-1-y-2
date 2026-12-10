@@ -7,5 +7,6 @@ struct ArchivoHeader {
     int registrosActivos;    // registros con eliminado == false
     int version;             // version del formato del archivo
 };
+static_assert(sizeof(ArchivoHeader) == 16, "El header debe medir 16 bytes ");
 
 #endif // PERSISTENCIA_ARCHIVOHEADER_HPP
