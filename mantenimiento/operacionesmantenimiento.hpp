@@ -5,13 +5,22 @@
 
 
 struct ReporteIntegridad {
-    int vehiculos, mecanicos, repuestos, ordenes;   // registros verificados
-    int problemas;                                  // total de problemas hallados
-    int mensajesGuardados;                          // cuantos mensajes caben en 'mensajes'
-    char mensajes[MAX_PROBLEMAS][160];
+    int vehiculos = 0, mecanicos = 0, repuestos = 0, ordenes = 0;   // registros verificados
+    int problemas = 0;                                              // total de problemas hallados
+    int mensajesGuardados = 0;                                      // cuantos mensajes caben en 'mensajes'
+    char mensajes[MAX_PROBLEMAS][160] = {};
 };
 
-Resultado verificarIntegridad(ReporteIntegridad& rep);
-Resultado crearBackup(char* rutaOutput, int tamRuta);
+class OperacionesMantenimiento {
+public:
+    OperacionesMantenimiento() = delete;
 
-#endif // MANTENIMIENTO_OPERACIONESMANTENIMIENTO_HPP
+    // Recorre los archivos y reporta: (a) ordenes con vehiculo o mecanico inexistente, (b) ordenes ABIERTAS con
+    // vehiculo o mecanico no activo, (c) lineas con repuesto inexistente, (d) stock negativo y (e) headers que no
+    // coinciden con el contenido real. Ademas: ID distinto de posicion + 1 y numero de lineas fuera de rango.
+    static Resultado verificarIntegridad(ReporteIntegridad& rep);
+    // Crea la carpeta backup_AAAA-MM-DD_HH-MM, copia byte a byte todos los .bin y deja la ruta en rutaOut.
+    static Resultado crearBackup(char* rutaOut, int tam);
+};
+
+#endif
