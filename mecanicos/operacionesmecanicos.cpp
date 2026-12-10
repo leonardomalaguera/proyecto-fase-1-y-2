@@ -1,56 +1,57 @@
 #include "mecanicos/operacionesmecanicos.hpp"
 #include <cstring>
 #include "ordenes/operacionesordenes.hpp"
-#include "persistencia/persistenciaentidades.hpp"
+
 #include "utilidades/validaciones.hpp"
 #include "utilidades/formatos.hpp"
 
-Resultado obtenerMecanicoPorID(int id, Mecanico& out) {
-    EstadoArchivo e = leerMecanicoPorID(id, out);
-    if (e != ARCH_OK) return mapear(e, RES_MECANICO_NO_EXISTE);
-    if (out.eliminado) return RES_MECANICO_DADO_BAJA;
+#include "mecanicos/Mecanico.hpp"
+#include "ordenes/OperacionesOrdenes.hpp"
+#include "persistencia/GestorArchivos.hpp"
+#include "persistencia/Rutas.hpp"
+
+Resultado OperacionesMecanicos::obtenerPorID(int id, Mecanico& out) {
+    EstadoArchivo e = GestorArchivos::leerPorID<Mecanico>(RUTA_MECANICOS, id, out);
+    if (e == ARCH_ID_INEXISTENTE) return RES_MECANICO_NO_EXISTE;
+    if (e != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (out.estaEliminado()) return RES_MECANICO_DADO_BAJA;
     return RES_OK;
 }
 
-// La cedula es unica contra TODOS los mecanicos:
-Resultado registrarMecanico(Mecanico datos, int* idNuevo) {
-    Formatos::aMayusculas(datos.cedula);
-    Formatos::aMayusculas(datos.especialidad);
-    if (vacio(datos.nombre) || !Validaciones::cedulaValida(datos.cedula) ||
-        !Validaciones::especialidadValida(datos.especialidad) || !Validaciones::fechaValida(datos.fechaIngreso)) return RES_DATO_INVALIDO;
-    int total = registrosFisicosMecanicos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Mecanico m;
-    for (int i = 1; i <= total; i++) {
-        if (leerMecanicoPorID(i, m) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (strcmp(m.cedula, datos.cedula) == 0) return RES_DUPLICADO;
-    }
-    if (guardarMecanico(datos) != ARCH_OK) return RES_ERROR_ARCHIVO;
-    if (idNuevo) *idNuevo = datos.id;
+// La cedula es unica contra TODOS los mecanicos (activos y dados de baja): la baja conserva la identidad
+// de quien aparece en el historial de ordenes.
+Resultado OperacionesMecanicos::registrar(const Mecanico& datos, int* idNuevo) {
+    if (!datos.estaCompleto()) return RES_DATO_INVALIDO;
+    bool duplicada = false;
+    EstadoArchivo e = GestorArchivos::recorrer<Mecanico>(RUTA_MECANICOS, [&](const Mecanico& m) {
+        if (std::strcmp(m.getCedula(), datos.getCedula()) == 0) { duplicada = true; return false; }
+        return true;
+    });
+    if (e != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (duplicada) return RES_DUPLICADO;
+    Mecanico nuevo = datos;
+    if (GestorArchivos::guardar(RUTA_MECANICOS, nuevo) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (idNuevo) *idNuevo = nuevo.getId();
     return RES_OK;
 }
 
-// Activos y dados de baja (el campo 'eliminado' los distingue)
-Resultado listarMecanicos(Mecanico* res, int max, int* cantidad, bool* hayMas) {
+Resultado OperacionesMecanicos::listar(Mecanico* res, int max, int* cantidad, bool* hayMas) {
     *cantidad = 0; *hayMas = false;
-    int total = registrosFisicosMecanicos();
-    if (total < 0) return RES_ERROR_ARCHIVO;
-    Mecanico m;
-    for (int i = 1; i <= total; i++) {
-        if (leerMecanicoPorID(i, m) != ARCH_OK) return RES_ERROR_ARCHIVO;
-        if (*cantidad >= max) { *hayMas = true; break; }
+    EstadoArchivo e = GestorArchivos::recorrer<Mecanico>(RUTA_MECANICOS, [&](const Mecanico& m) {
+        if (*cantidad >= max) { *hayMas = true; return false; }
         res[(*cantidad)++] = m;
-    }
-    return RES_OK;
+        return true;
+    });
+    return e == ARCH_OK ? RES_OK : RES_ERROR_ARCHIVO;
 }
 
-Resultado darDeBajaMecanico(int id) {
+Resultado OperacionesMecanicos::darDeBaja(int id) {
     Mecanico m;
-    Resultado r = obtenerMecanicoPorID(id, m);
-    if (r != RES_OK) return r;                         // no existe, ya esta de baja o error
-    int abiertas = contarOrdenesAbiertasMecanico(id);
+    Resultado r = obtenerPorID(id, m);
+    if (r != RES_OK) return r;                             // no existe, ya esta de baja o error de archivo
+    int abiertas = OperacionesOrdenes::contarAbiertasDeMecanico(id);
     if (abiertas < 0) return RES_ERROR_ARCHIVO;
     if (abiertas > 0) return RES_MECANICO_CON_ABIERTAS;
-    if (marcarMecanicoEliminado(id) != ARCH_OK) return RES_ERROR_ARCHIVO;
+    if (GestorArchivos::marcarEliminado<Mecanico>(RUTA_MECANICOS, id) != ARCH_OK) return RES_ERROR_ARCHIVO;
     return RES_OK;
 }
