@@ -1,0 +1,6 @@
+$ make   (con "Validaciones v;" escrito temporalmente en main.cpp)
+main.cpp:10:18: error: use of deleted function 'Validaciones::Validaciones()'
+utilidades/Validaciones.hpp:8:5: note: declared here
+
+(igual con Formatos:)
+main.cpp:10:14: error: use of deleted function 'Formatos::Formatos()'

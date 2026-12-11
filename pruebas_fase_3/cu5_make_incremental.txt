@@ -1,0 +1,32 @@
+$ make clean
+rm -f main.o taller/OperacionesTaller.o taller/Taller.o vehiculos/OperacionesVehiculos.o vehiculos/Vehiculo.o mecanicos/Mecanico.o mecanicos/OperacionesMecanicos.o repuestos/OperacionesRepuestos.o repuestos/Repuesto.o ordenes/DetalleOrden.o ordenes/OperacionesOrdenes.o ordenes/OrdenServicio.o persistencia/GestorArchivos.o interfaz/Interfaz.o utilidades/Formatos.o utilidades/Validaciones.o mantenimiento/OperacionesMantenimiento.o reportes/OperacionesReportes.o main.d taller/OperacionesTaller.d taller/Taller.d vehiculos/OperacionesVehiculos.d vehiculos/Vehiculo.d mecanicos/Mecanico.d mecanicos/OperacionesMecanicos.d repuestos/OperacionesRepuestos.d repuestos/Repuesto.d ordenes/DetalleOrden.d ordenes/OperacionesOrdenes.d ordenes/OrdenServicio.d persistencia/GestorArchivos.d interfaz/Interfaz.d utilidades/Formatos.d utilidades/Validaciones.d mantenimiento/OperacionesMantenimiento.d reportes/OperacionesReportes.d proyecto
+
+$ make        (compilacion completa)
+g++ -c main.cpp -o main.o
+g++ -c taller/OperacionesTaller.cpp -o taller/OperacionesTaller.o
+g++ -c taller/Taller.cpp -o taller/Taller.o
+g++ -c vehiculos/OperacionesVehiculos.cpp -o vehiculos/OperacionesVehiculos.o
+g++ -c vehiculos/Vehiculo.cpp -o vehiculos/Vehiculo.o
+g++ -c mecanicos/Mecanico.cpp -o mecanicos/Mecanico.o
+g++ -c mecanicos/OperacionesMecanicos.cpp -o mecanicos/OperacionesMecanicos.o
+g++ -c repuestos/OperacionesRepuestos.cpp -o repuestos/OperacionesRepuestos.o
+g++ -c repuestos/Repuesto.cpp -o repuestos/Repuesto.o
+g++ -c ordenes/DetalleOrden.cpp -o ordenes/DetalleOrden.o
+g++ -c ordenes/OperacionesOrdenes.cpp -o ordenes/OperacionesOrdenes.o
+g++ -c ordenes/OrdenServicio.cpp -o ordenes/OrdenServicio.o
+g++ -c persistencia/GestorArchivos.cpp -o persistencia/GestorArchivos.o
+g++ -c interfaz/Interfaz.cpp -o interfaz/Interfaz.o
+g++ -c utilidades/Formatos.cpp -o utilidades/Formatos.o
+g++ -c utilidades/Validaciones.cpp -o utilidades/Validaciones.o
+g++ -c mantenimiento/OperacionesMantenimiento.cpp -o mantenimiento/OperacionesMantenimiento.o
+g++ -c reportes/OperacionesReportes.cpp -o reportes/OperacionesReportes.o
+g++ main.o taller/OperacionesTaller.o taller/Taller.o vehiculos/OperacionesVehiculos.o vehiculos/Vehiculo.o mecanicos/Mecanico.o mecanicos/OperacionesMecanicos.o repuestos/OperacionesRepuestos.o repuestos/Repuesto.o ordenes/DetalleOrden.o ordenes/OperacionesOrdenes.o ordenes/OrdenServicio.o persistencia/GestorArchivos.o interfaz/Interfaz.o utilidades/Formatos.o utilidades/Validaciones.o mantenimiento/OperacionesMantenimiento.o reportes/OperacionesReportes.o -o proyecto
+
+$ echo "// cambio de prueba" >> repuestos/OperacionesRepuestos.cpp   (se modifica SOLO un .cpp del modulo de repuestos)
+
+$ make
+g++ -c repuestos/OperacionesRepuestos.cpp -o repuestos/OperacionesRepuestos.o
+g++ main.o ... (todos los .o) -o proyecto
+
+$ make       (sin cambios: no hace nada)
+make: Nothing to be done for 'all'.

@@ -1,0 +1,15 @@
+IDENTICA  salida_1a.txt
+IDENTICA  salida_1b.txt
+IDENTICA  salida_2.txt
+IDENTICA  salida_3a.txt
+IDENTICA  salida_3b.txt
+IDENTICA  salida_3c.txt
+IDENTICA  salida_4a.txt
+IDENTICA  salida_4b.txt
+IDENTICA  salida_5a.txt
+IDENTICA  salida_5b.txt
+IDENTICA  salida_6.txt
+IDENTICA  salida_7a.txt
+IDENTICA  salida_7b.txt
+IDENTICA  salida_8.txt
+Salidas identicas: 14 de 14

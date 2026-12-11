@@ -1,0 +1,6 @@
+Vehiculo creado: anio = 2015, estaCompleto = 1
+setAnio(1900) -> RECHAZADO | anio sigue siendo 2015
+setAnio(2020) -> ACEPTADO | anio ahora es 2020
+Repuesto con precio 0: estaCompleto = 0 (precio quedo en 0.00)
+OperacionesRepuestos::registrar -> RES_DATO_INVALIDO (rechazado)
+Repuestos activos en el header: antes = 12, despues = 12

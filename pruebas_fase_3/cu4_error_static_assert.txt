@@ -1,0 +1,6 @@
+$ make   (con "std::string apodo;" agregado temporalmente a la clase Vehiculo)
+./vehiculos/Vehiculo.hpp:71:32: error: static assertion failed: Vehiculo debe medir lo mismo que la estructura del Proyecto 2 (288 bytes)
+./vehiculos/Vehiculo.hpp:71:32: note: the comparison reduces to '(320 == 288)'
+./vehiculos/Vehiculo.hpp:72:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+vehiculos/OperacionesVehiculos.cpp:36:32:   required from here
+./persistencia/GestorArchivos.hpp:93:50: error: static assertion failed: T debe poder escribirse byte a byte

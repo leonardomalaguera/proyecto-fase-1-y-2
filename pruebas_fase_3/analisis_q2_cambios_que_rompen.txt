@@ -1,0 +1,10 @@
+### Cambio: ~Vehiculo() {}                                       // destructor vacio
+./vehiculos/Vehiculo.hpp:71:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+
+### Cambio: virtual void descripcion() const {}                  // funcion virtual
+./vehiculos/Vehiculo.hpp:70:32: error: static assertion failed: Vehiculo debe medir lo mismo que la estructura del Proyecto 2 (288 bytes)
+./vehiculos/Vehiculo.hpp:71:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+
+### Cambio: Vehiculo(const Vehiculo& otro);                      // constructor de copia propio
+./vehiculos/Vehiculo.hpp:71:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+
